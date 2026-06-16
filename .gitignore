@@ -1,0 +1,22 @@
+# CCS build folders
+Debug/
+Release/
+
+# Object files
+*.o
+*.obj
+
+# Executables and binaries
+*.out
+*.elf
+*.bin
+*.hex
+*.map
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# CCS generated settings
+.settings/
+.launches/
