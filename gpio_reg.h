@@ -5,7 +5,7 @@
  * GPIO Port A peripheral base = 0x40058000
  */
 #define GPIOA_BASE_ADDRESS 0x40058000U
-#define GPIOA ((volatile GPIO_T *)GPIOA_BASE_ADDRESS)
+#define GPIOA ((volatile GPIOA_T *)GPIOA_BASE_ADDRESS)
 /*
  * GPIO Alternate Function Select Register (GPIOAFSEL)
  *
@@ -99,4 +99,4 @@ typedef struct
     GPIODEN_T DEN;
     UINT32 RESERVED2[3];
     GPIOPCTL_T PCTL;   
-}GPIO_T;
+}GPIOA_T;

@@ -1,10 +1,26 @@
-//apis
+
 #include "uart.h"
 #include "sysctl_reg.h"
 #include "types.h"
 #include "uart_reg.h"
 #include "gpio_reg.h"
-/******************************************************************************
+#include "nvic_reg.h"
+
+#define UART0_INTERRUPT_NUM 5U
+
+/*
+ * Pointer to application RX callback function.
+ * Stores the address of a user-defined function
+ * that will be called when UART data is received.
+ */
+static void (*UART_RxCallback)(UINT8 data) = 0;
+/*
+ * Pointer to application TX callback function.
+ * Stores the address of a user-defined function
+ * that will be called when UART transmission is ready.
+ */
+static void (*UART_TxCallback)(void) = 0;
+/*
  * @brief Initialize UART0 for serial communication.
  *
  * Configuration:
@@ -25,7 +41,7 @@ void UART_Init(){
     while(SYSCTL->PRUART.BITS.R0 == 0);
     /* Wait until GPIOA is ready for register access */
     while(SYSCTL->PRGPIO.BITS.R0 == 0);
-    /* Configure PA0 and PA1 for UART alternate function *//afsel
+    /*Configure PA0 and PA1 for UART alternate function */
     GPIOA->AFSEL.BITS.AFSEL |= 0x03;
     /* Enable digital functionality on PA0 and PA1 */
     GPIOA->DEN.BITS.DEN |= 0x03;
@@ -103,4 +119,117 @@ void UART_SendString(const char *str){
         UART_SendChar(*str);
         str++;
     }
+}
+/**
+ * @brief Register a callback function for UART receive interrupts.
+ *
+ * Stores the address of an application-defined function
+ * that will be called by the UART interrupt handler
+ * whenever new data is received.
+ *
+ * @param callback Pointer to a function that takes
+ *        the received byte as input.
+ */
+void UART_RegisterRxCallback(void (*callback)(UINT8 data))
+{
+    UART_RxCallback = callback;
+}
+/**
+ * @brief Enable UART receive interrupt.
+ *
+ * Enables UART RX interrupt generation and
+ * allows the NVIC to service UART0 interrupt requests.
+ */
+void UART_EnableRxInterrupt(void){
+    /*Enable UART receive interrupt*/
+    UART0->IM.bits.RXIM=1;
+    /*Enable UART0 interrupt in NVIC*/
+    NVIC->EN[UART0_INTERRUPT_NUM/32] |=(1U<<(UART0_INTERRUPT_NUM%32));
+}
+/**
+ * @brief Disable UART receive interrupt.
+ *
+ * Disables UART RX interrupt generation and
+ * disables UART0 interrupt handling in the NVIC.
+ */
+void UART_DisableRxInterrupt(void){
+    /* Disable UART receive interrupt */
+    UART0->IM.bits.RXIM = 0;
+    /* Disable UART0 interrupt in NVIC */
+    NVIC->DIS[UART0_INTERRUPT_NUM / 32] = (1U << (UART0_INTERRUPT_NUM % 32));
+}
+
+/**
+ * @brief Enable UART transmit interrupt.
+ */
+void UART_EnableTxInterrupt(void)
+{
+    /* Enable UART transmit interrupt */
+    UART0->IM.bits.TXIM = 1;
+
+    /* Enable UART0 interrupt in NVIC */
+    NVIC->EN[UART0_INTERRUPT_NUM / 32] |=
+        (1U << (UART0_INTERRUPT_NUM % 32));
+}
+/**
+ * @brief Disable UART transmit interrupt.
+ */
+void UART_DisableTxInterrupt(void)
+{
+    /* Disable UART transmit interrupt */
+    UART0->IM.bits.TXIM = 0;
+
+    /* Disable UART0 interrupt in NVIC */
+    NVIC->DIS[UART0_INTERRUPT_NUM / 32] =
+        (1U << (UART0_INTERRUPT_NUM % 32));
+}
+/**
+ * @brief UART0 interrupt service routine.
+ *
+ * Handles UART receive and transmit interrupts.
+ * Reads received data, clears interrupt flags,
+ * and executes registered callback functions.
+ */
+void UART0_Handler(void)
+{
+    /* Check if UART receive interrupt occurred */
+    if(UART0->MIS.bits.RXMIS)
+    {
+        UINT8 data = UART0->DR.bits.DATA;
+
+        /* Clear RX interrupt flag */
+        UART0->ICR.bits.RXIC = 1;
+
+        /* Execute RX callback */
+        if(UART_RxCallback != 0)
+        {
+            UART_RxCallback(data);
+        }
+    }
+
+    /* Check if UART transmit interrupt occurred */
+    if(UART0->MIS.bits.TXMIS)
+    {
+        /* Clear TX interrupt flag */
+        UART0->ICR.bits.TXIC = 1;
+
+        /* Execute TX callback */
+        if(UART_TxCallback != 0)
+        {
+            UART_TxCallback();
+        }
+    }
+}
+/**
+ * @brief Register a callback function for UART transmit interrupts.
+ *
+ * Stores the address of an application-defined function
+ * that will be called by the UART interrupt handler
+ * whenever a transmit interrupt occurs.
+ *
+ * @param callback Pointer to TX callback function.
+ */
+void UART_RegisterTxCallback(void (*callback)(void))
+{
+    UART_TxCallback = callback;
 }

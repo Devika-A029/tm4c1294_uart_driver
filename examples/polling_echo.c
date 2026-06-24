@@ -1,4 +1,4 @@
-/*
+/**
  * @file    polling_echo.c
  * @brief   UART polling-mode echo example.
  *
@@ -23,7 +23,7 @@
 
 #include "uart.h"
 
-int main(void)
+void PollingEcho_Test(void)
 {
     UINT8 data;
 

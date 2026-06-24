@@ -108,6 +108,141 @@ typedef union{
     }bits;
     UINT32 all;
 }UARTCTL_T;
+/* UART Interrupt Mask Register (UARTIM)
+ *
+ * Enables or disables specific UART interrupt sources.
+ */
+typedef union
+{
+    struct
+    {
+        UINT32 RIIM      : 1;  /* Ring indicator interrupt mask */
+        UINT32 CTSIM     : 1;  /* CTS modem interrupt mask */
+        UINT32 DCDIM     : 1;  /* Data carrier detect interrupt mask */
+        UINT32 DSRIM     : 1;  /* DSR modem interrupt mask */
+        UINT32 RXIM      : 1;  /* Receive interrupt mask */
+        UINT32 TXIM      : 1;  /* Transmit interrupt mask */
+        UINT32 RTIM      : 1;  /* Receive timeout interrupt mask */
+        UINT32 FEIM      : 1;  /* Framing error interrupt mask */
+        UINT32 PEIM      : 1;  /* Parity error interrupt mask */
+        UINT32 BEIM      : 1;  /* Break error interrupt mask */
+        UINT32 OEIM      : 1;  /* Overrun error interrupt mask */
+        UINT32 EOTIM     : 1;  /* End of transmission interrupt mask */
+        UINT32 BIT9IM    : 1;  /* 9-bit mode interrupt mask */
+        UINT32 RESERVED0 : 3;  /* Bits 13-15 reserved */
+        UINT32 DMARXIM   : 1;  /* DMA receive interrupt mask */
+        UINT32 DMATXIM   : 1;  /* DMA transmit interrupt mask */
+        UINT32 RESERVED1 : 14; /* Bits 18-31 reserved */
+    } bits;
+
+    UINT32 all;
+
+} UARTIM_T;
+/*
+ * UART Raw Interrupt Status Register (UARTRIS)
+ *
+ * Provides the current raw status of UART interrupt events,
+ * regardless of whether the interrupts are enabled.
+ */
+typedef union
+{
+    struct
+    {
+        UINT32 RIRIS      : 1;  /* Ring indicator raw interrupt status */
+        UINT32 CTSRIS     : 1;  /* CTS modem raw interrupt status */
+        UINT32 DCDRIS     : 1;  /* Data carrier detect raw interrupt status */
+        UINT32 DSRRIS     : 1;  /* Data set ready raw interrupt status */
+        UINT32 RXRIS      : 1;  /* Receive raw interrupt status */
+        UINT32 TXRIS      : 1;  /* Transmit raw interrupt status */
+        UINT32 RTRIS      : 1;  /* Receive timeout raw interrupt status */
+        UINT32 FERIS      : 1;  /* Framing error raw interrupt status */
+        UINT32 PERIS      : 1;  /* Parity error raw interrupt status */
+        UINT32 BERIS      : 1;  /* Break error raw interrupt status */
+        UINT32 OERIS      : 1;  /* Overrun error raw interrupt status */
+        UINT32 EOTRIS     : 1;  /* End of transmission raw interrupt status */
+        UINT32 BIT9RIS    : 1;  /* 9-bit mode raw interrupt status */
+        UINT32 RESERVED0  : 3;  /* Bits 13-15 reserved */
+        UINT32 DMARXRIS   : 1;  /* DMA receive raw interrupt status */
+        UINT32 DMATXRIS   : 1;  /* DMA transmit raw interrupt status */
+        UINT32 RESERVED1  : 14; /* Bits 18-31 reserved */
+    }bits;
+    UINT32 all;
+}UARTRIS_T;
+
+/*
+ * UART Masked Interrupt Status Register (UARTMIS)
+ *
+ * Provides the current status of UART interrupts
+ * that are enabled in the interrupt mask register.
+ */
+typedef union
+{
+    struct
+    {
+        UINT32 RIMIS      : 1;  /* Ring indicator masked interrupt status */
+        UINT32 CTSMIS     : 1;  /* CTS modem masked interrupt status */
+        UINT32 DCDMIS     : 1;  /* Data carrier detect masked interrupt status */
+        UINT32 DSRMIS     : 1;  /* Data set ready masked interrupt status */
+        UINT32 RXMIS      : 1;  /* Receive masked interrupt status */
+        UINT32 TXMIS      : 1;  /* Transmit masked interrupt status */
+        UINT32 RTMIS      : 1;  /* Receive timeout masked interrupt status */
+        UINT32 FEMIS      : 1;  /* Framing error masked interrupt status */
+        UINT32 PEMIS      : 1;  /* Parity error masked interrupt status */
+        UINT32 BEMIS      : 1;  /* Break error masked interrupt status */
+        UINT32 OEMIS      : 1;  /* Overrun error masked interrupt status */
+        UINT32 EOTMIS     : 1;  /* End of transmission masked interrupt status */
+        UINT32 BIT9MIS    : 1;  /* 9-bit mode masked interrupt status */
+
+        UINT32 RESERVED0  : 3;  /* Bits 13-15 reserved */
+
+        UINT32 DMARXMIS   : 1;  /* DMA receive masked interrupt status */
+        UINT32 DMATXMIS   : 1;  /* DMA transmit masked interrupt status */
+
+        UINT32 RESERVED1  : 14; /* Bits 18-31 reserved */
+
+    } bits;
+
+    UINT32 all;
+
+} UARTMIS_T;
+/*
+ * UART Interrupt Clear Register (UARTICR)
+ *
+ * Clears UART interrupt status flags by writing a 1
+ * to the corresponding interrupt clear bit.
+ */
+typedef union
+{
+    struct
+    {
+        UINT32 RIMIC      : 1;  /* Ring indicator interrupt clear */
+        UINT32 CTSMIC     : 1;  /* CTS modem interrupt clear */
+        UINT32 DCDMIC     : 1;  /* Data carrier detect interrupt clear */
+        UINT32 DSRMIC     : 1;  /* Data set ready interrupt clear */
+        UINT32 RXIC       : 1;  /* Receive interrupt clear */
+        UINT32 TXIC       : 1;  /* Transmit interrupt clear */
+        UINT32 RTIC       : 1;  /* Receive timeout interrupt clear */
+        UINT32 FEIC       : 1;  /* Framing error interrupt clear */
+        UINT32 PEIC       : 1;  /* Parity error interrupt clear */
+        UINT32 BEIC       : 1;  /* Break error interrupt clear */
+        UINT32 OEIC       : 1;  /* Overrun error interrupt clear */
+        UINT32 EOTIC      : 1;  /* End of transmission interrupt clear */
+        UINT32 BIT9IC     : 1;  /* 9-bit mode interrupt clear */
+
+        UINT32 RESERVED0  : 3;  /* Bits 13-15 reserved */
+
+        UINT32 DMARXIC    : 1;  /* DMA receive interrupt clear */
+        UINT32 DMATXIC    : 1;  /* DMA transmit interrupt clear */
+
+        UINT32 RESERVED1  : 14; /* Bits 18-31 reserved */
+
+    } bits;
+
+    UINT32 all;
+
+} UARTICR_T;
+
+
 /* UART Clock Configuration Register (UARTCC)
  *
  * Selects the clock source used by the UART baud-rate generator.
@@ -143,10 +278,10 @@ typedef struct
     UARTCTL_T CTL;                   /* UART Control Register - 0x030 */
 
     volatile UINT32 IFLS;                 /* UART Interrupt FIFO Level Select - 0x034 */
-    volatile UINT32 IM;                     /* UART Interrupt Mask Register - 0x038 */
-    volatile UINT32 RIS;                   /* UART Raw Interrupt Status Register - 0x03C */
-    volatile UINT32 MIS;                   /* UART Masked Interrupt Status Register - 0x040 */
-    volatile UINT32 ICR;                   /* UART Interrupt Clear Register - 0x044 */
+    UARTIM_T IM;                     /* UART Interrupt Mask Register - 0x038 */
+    UARTRIS_T RIS;                   /* UART Raw Interrupt Status Register - 0x03C */
+    UARTMIS_T MIS;                   /* UART Masked Interrupt Status Register - 0x040 */
+    UARTICR_T ICR;                   /* UART Interrupt Clear Register - 0x044 */
     volatile UINT32 DMACTL;             /* UART DMA Control Register - 0x048 */
 
     UINT32 RESERVED2[22];            /* Reserved - 0x04C to 0x0A3 */
